@@ -26,6 +26,13 @@ const cookie = (name: string, value: string, maxAge: number, secure = false) =>
   `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 const setCookie = (value: string, maxAge: number) => cookie(COOKIE, value, maxAge);
 
+/**
+ * The path of the route that will answer, or the path as sent if there's none. The guards compare
+ * this because the router decodes the path first: `/api/%61dmin/…` reaches `/api/admin/…`.
+ */
+const routePath = (request: FastifyRequest) =>
+  request.routeOptions.url ?? (request.url.split("?")[0] as string);
+
 /** Requests a client may make in a minute: no less than docs/nginx-public.conf lets through. */
 const REQUESTS_PER_MINUTE = 600;
 
@@ -50,7 +57,7 @@ function limitRequests(
     limit = app.rateLimit();
   });
   app.addHook("onRequest", async function (request, reply) {
-    if (request.routeOptions.url?.startsWith(prefix)) await limit.call(this, request, reply);
+    if (routePath(request).startsWith(prefix)) await limit.call(this, request, reply);
   });
 }
 
@@ -61,7 +68,7 @@ export function registerAdmin(app: FastifyInstance, access: Access) {
 
   limitRequests(app, "/api/admin/", (request) => request.ip);
   app.addHook("onRequest", async (request, reply) => {
-    const path = request.url.split("?")[0] as string;
+    const path = routePath(request);
     if (!path.startsWith("/api/admin/") || OPEN.has(path)) return;
     if (!authenticated(request.headers.cookie)) {
       if (isLiveRequest(request)) return refuseLive(request, 401, "admin PIN required");
@@ -117,7 +124,7 @@ export function registerPublicAccess(
   // Behind nginx every request comes from the same address; nginx puts the client's in X-Real-IP.
   limitRequests(app, "/api/", (request) => String(request.headers["x-real-ip"] ?? request.ip));
   app.addHook("onRequest", async (request, reply) => {
-    const path = request.url.split("?")[0] as string;
+    const path = routePath(request);
     if (!path.startsWith("/api/") || PUBLIC_OPEN.has(path)) return;
     if (!authenticated(request.headers.cookie)) {
       return reply.code(401).send({ error: "password required" });
