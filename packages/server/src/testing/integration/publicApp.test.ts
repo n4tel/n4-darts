@@ -186,6 +186,16 @@ describe("the public server", () => {
       expect(res.statusCode).toBe(401);
     });
 
+    it("limits each client behind nginx on its own", async () => {
+      const site = sitePublic();
+      const from = (ip: string) =>
+        site.app.inject({ url: "/api/public/session", headers: { "x-real-ip": ip } });
+      for (let i = 0; i < 600; i++) await from("203.0.113.1");
+
+      expect((await from("203.0.113.1")).statusCode).toBe(429);
+      expect((await from("203.0.113.2")).statusCode).toBe(200);
+    });
+
     it("must be set, or the public server doesn't start", () => {
       const main = fileURLToPath(new URL("../../main.ts", import.meta.url));
       const run = spawnSync(

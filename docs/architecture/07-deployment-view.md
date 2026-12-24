@@ -69,7 +69,7 @@ The container runs `server` with the built `web` files (the default caller voice
 
 - **Container:** `n4-public` in `docker-compose.yml`, from the same image, under the `public` profile: `N4_PUBLIC_PIN=… docker compose --profile public up -d`. It mounts `n4-data` read-only and listens on `127.0.0.1:${N4_PUBLIC_PORT:-3001}` only.
 - **Database:** it opens the room's SQLite file read-only, next to the room's server (WAL lets it read while the room writes). It needs the room's server to have opened the database first; until then it exits and Docker restarts it.
-- **nginx** in front (`docs/nginx-public.conf`): TLS, only the public container proxied, rate limits on the login and the API, `X-Robots-Tag: noindex`.
+- **nginx** in front (`docs/nginx-public.conf`): TLS, only the public container proxied, rate limits on the login and the API, `X-Robots-Tag: noindex`. It must set `X-Real-IP`: the server's own limit (600 requests a minute per client) tells clients apart by it.
 
 - **Update:** `docker compose pull && docker compose up -d` (OPS-05).
 - **Restore:** stop the server, put a backup file in place of the database, start again (OPS-02).
