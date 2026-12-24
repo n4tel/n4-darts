@@ -9,6 +9,7 @@
     "dev": "node --watch --conditions=source --experimental-strip-types src/main.ts"
   },
   "dependencies": {
+    "@fastify/rate-limit": "11.3.1",
     "@fastify/static": "10.1.12",
     "@fastify/websocket": "11.3.8",
     "@n4/engine": "workspace:*",

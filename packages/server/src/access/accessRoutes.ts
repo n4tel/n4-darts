@@ -1,7 +1,8 @@
 // Logging in to /admin with the PIN (a cookie holds the token) and the guard in front of every
 // other /api/admin/* route.
 
-import type { FastifyInstance } from "fastify";
+import rateLimit from "@fastify/rate-limit";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { type AdminSession, PinInput, type PublicSession } from "../api.ts";
 import { isLiveRequest, refuseLive } from "../live/liveRoutes.ts";
 import { parse } from "../parse.ts";
@@ -25,11 +26,40 @@ const cookie = (name: string, value: string, maxAge: number, secure = false) =>
   `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 const setCookie = (value: string, maxAge: number) => cookie(COOKIE, value, maxAge);
 
+/** Requests a client may make in a minute: no less than docs/nginx-public.conf lets through. */
+const REQUESTS_PER_MINUTE = 600;
+
+/**
+ * Limits how often each client may call the routes under `prefix`; over the limit they answer 429.
+ * Register it before the guard, so that requests the guard refuses count too.
+ */
+function limitRequests(
+  app: FastifyInstance,
+  prefix: string,
+  client: (request: FastifyRequest) => string,
+) {
+  // `global: false`: the hook below does the limiting, ahead of the guard's own hook.
+  app.register(rateLimit, {
+    global: false,
+    max: REQUESTS_PER_MINUTE,
+    timeWindow: "1 minute",
+    keyGenerator: client,
+  });
+  let limit: ReturnType<FastifyInstance["rateLimit"]>;
+  app.after(() => {
+    limit = app.rateLimit();
+  });
+  app.addHook("onRequest", async function (request, reply) {
+    if (request.routeOptions.url?.startsWith(prefix)) await limit.call(this, request, reply);
+  });
+}
+
 /** Adds login/logout/session routes and guards every other `/api/admin/*` route. */
 export function registerAdmin(app: FastifyInstance, access: Access) {
   const authenticated = (cookies: string | undefined) =>
     access.allows(cookieValue(cookies, COOKIE));
 
+  limitRequests(app, "/api/admin/", (request) => request.ip);
   app.addHook("onRequest", async (request, reply) => {
     const path = request.url.split("?")[0] as string;
     if (!path.startsWith("/api/admin/") || OPEN.has(path)) return;
@@ -84,6 +114,8 @@ export function registerPublicAccess(
   const authenticated = (cookies: string | undefined) =>
     access.allows(cookieValue(cookies, PUBLIC_COOKIE));
 
+  // Behind nginx every request comes from the same address; nginx puts the client's in X-Real-IP.
+  limitRequests(app, "/api/", (request) => String(request.headers["x-real-ip"] ?? request.ip));
   app.addHook("onRequest", async (request, reply) => {
     const path = request.url.split("?")[0] as string;
     if (!path.startsWith("/api/") || PUBLIC_OPEN.has(path)) return;

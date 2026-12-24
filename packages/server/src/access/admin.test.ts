@@ -87,6 +87,21 @@ describe("admin PIN", () => {
   });
 });
 
+describe("too many requests", () => {
+  it("answers 429, counting the ones the guard refused, and leaves other routes alone", async () => {
+    const app = appWith("1234");
+    for (let i = 0; i < 600; i++) await app.inject("/api/admin/ping");
+
+    const refused = await app.inject("/api/admin/session");
+    expect(refused.statusCode).toBe(429);
+    expect(refused.headers["retry-after"]).toBeDefined();
+    expect((await login(app, "1234")).statusCode).toBe(429);
+    expect((await app.inject("/api/stations")).statusCode).toBe(200);
+    const other = await app.inject({ url: "/api/admin/session", remoteAddress: "10.0.0.9" });
+    expect(other.statusCode).toBe(200);
+  });
+});
+
 describe("a login that doesn't fit", () => {
   it.each([
     ["no PIN", {}],
