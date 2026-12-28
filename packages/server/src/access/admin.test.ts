@@ -25,6 +25,13 @@ describe("admin PIN", () => {
     });
   });
 
+  it("refuses an admin route whose address is percent-encoded", async () => {
+    const app = appWith("1234");
+
+    expect((await app.inject("/api/%61dmin/ping")).statusCode).toBe(401);
+    expect((await app.inject("/%61pi/admin/ping?x=1")).statusCode).toBe(401);
+  });
+
   it("rejects a wrong PIN", async () => {
     const res = await login(appWith("1234"), "0000");
 

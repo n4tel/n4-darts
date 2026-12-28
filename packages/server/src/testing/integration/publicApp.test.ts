@@ -149,6 +149,7 @@ describe("the public server", () => {
       const site = sitePublic();
       expect((await site.app.inject("/api/players/stats")).statusCode).toBe(401);
       expect((await site.app.inject("/api/players/x/photo")).statusCode).toBe(401);
+      expect((await site.app.inject("/%61pi/players/stats")).statusCode).toBe(401);
       expect((await site.app.inject("/api/public/session")).json()).toEqual({
         public: true,
         authenticated: false,
