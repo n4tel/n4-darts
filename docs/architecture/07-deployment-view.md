@@ -53,7 +53,7 @@ The container runs `server` with the built `web` files (the default caller voice
 
 ### The container
 
-- **Image:** `ghcr.io/sverbach/n4-darts:latest`, built by CI from the `Dockerfile`
+- **Image:** `ghcr.io/n4tel/n4-darts:latest`, built by CI from the `Dockerfile`
 - **Configuration** (environment, see `docker-compose.yml`):
 
 | Variable    | Default                   | What                                                                                                                                                                      |
