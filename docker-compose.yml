@@ -1,6 +1,6 @@
 services:
   n4-darts:
-    image: ghcr.io/sverbach/n4-darts:latest
+    image: ghcr.io/n4tel/n4-darts:latest
     build: .
     restart: unless-stopped
     ports:
@@ -17,7 +17,7 @@ services:
   # The public site (docs/adr/0008-public-read-only-site.md): read-only stats from outside the room,
   # behind nginx (docs/nginx-public.conf). Only with `docker compose --profile public up -d`.
   n4-public:
-    image: ghcr.io/sverbach/n4-darts:latest
+    image: ghcr.io/n4tel/n4-darts:latest
     build: .
     profiles: [public]
     restart: unless-stopped

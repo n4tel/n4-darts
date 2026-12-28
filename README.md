@@ -14,8 +14,8 @@
   <img alt="Autodarts Board Manager v2.0.* supported" src="https://img.shields.io/badge/Autodarts%20Board%20Manager%20v2.0.*-supported-2ea043?style=flat-square">
   <img alt="Autodarts Board Manager v2.1.* not yet supported" src="https://img.shields.io/badge/Autodarts%20Board%20Manager%20v2.1.*-not%20yet%20supported-d1242f?style=flat-square">
   <br>
-  <a href="https://github.com/sverbach/n4-darts/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/sverbach/n4-darts/ci.yml?branch=main&style=flat-square&label=CI"></a>
-  <a href="https://github.com/sverbach/n4-darts/pkgs/container/n4-darts"><img alt="Docker image on ghcr.io" src="https://img.shields.io/badge/ghcr.io-sverbach%2Fn4--darts-8b6cf6?style=flat-square&logo=docker&logoColor=white"></a>
+  <a href="https://github.com/n4tel/n4-darts/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/n4tel/n4-darts/ci.yml?branch=main&style=flat-square&label=CI"></a>
+  <a href="https://github.com/n4tel/n4-darts/pkgs/container/n4-darts"><img alt="Docker image on ghcr.io" src="https://img.shields.io/badge/ghcr.io-n4tel%2Fn4--darts-8b6cf6?style=flat-square&logo=docker&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3a3a3a?style=flat-square"></a>
 </p>
 
@@ -93,7 +93,7 @@
 
 ## Running on the server
 
-Images are published to the public `ghcr.io/sverbach/n4-darts:latest`, so the easiest way to run it is by pulling the image:
+Images are published to the public `ghcr.io/n4tel/n4-darts:latest`, so the easiest way to run it is by pulling the image:
 
 ```sh
 docker compose pull && docker compose up -d
